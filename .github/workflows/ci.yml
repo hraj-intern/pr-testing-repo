@@ -1,0 +1,29 @@
+# Regular CI. Runs on every PR; the AI reviewer detects it on the base branch, waits for it, and
+# reads the Cobertura report from the `coverage-report` artifact to compute diff coverage.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest -q --cov=inventory --cov-report=xml:coverage.xml --cov-report=term
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage.xml
+          if-no-files-found: ignore
