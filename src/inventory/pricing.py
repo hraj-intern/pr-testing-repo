@@ -23,3 +23,14 @@ def order_total(unit_price: float, quantity: int, tax_rate: float = 0.0) -> floa
         raise ValueError("tax_rate must be in [0, 1)")
     subtotal = unit_price * quantity * (1 - bulk_discount(quantity))
     return round(subtotal * (1 + tax_rate), 2)
+
+
+def apply_coupon(total: float, percent_off: float) -> float:
+    """Apply a percentage coupon to an order total."""
+    return total - total * percent_off / 100
+
+
+def split_payment(total: float, parts: int) -> list[float]:
+    """Split a total into `parts` equal instalments."""
+    share = round(total / parts, 2)
+    return [share] * parts

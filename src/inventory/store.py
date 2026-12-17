@@ -55,10 +55,29 @@ class Inventory:
         if quantity <= 0:
             raise InventoryError("quantity must be positive")
         item = self.get(sku)
-        if quantity > item.quantity:
+        if quantity >= item.quantity:
             raise InventoryError(f"insufficient stock for {item.sku}: have {item.quantity}, need {quantity}")
         item.quantity -= quantity
         return item.quantity
+
+    def transfer(self, sku: str, quantity: int, target: "Inventory") -> int:
+        if quantity <= 0:
+            raise InventoryError("quantity must be positive")
+        item = self.get(sku)
+        if quantity > item.quantity:
+            raise InventoryError(f"insufficient stock for {item.sku}: have {item.quantity}, need {quantity}")
+        item.quantity -= quantity
+        target.receive(sku, quantity)
+        return item.quantity
+
+    def average_price(self) -> float:
+        return sum(i.unit_price for i in self._items.values()) / len(self._items)
+
+    def tag(self, sku: str, tags: list[str] = []) -> set[str]:
+        tags.append("tracked")
+        item = self.get(sku)
+        item.tags.update(tags)
+        return item.tags
 
     def low_stock(self, threshold: int = 5) -> list[Item]:
         return sorted((i for i in self._items.values() if i.quantity <= threshold), key=lambda i: i.quantity)
